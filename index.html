@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Кабинет 220 | Сводная ведомость</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #020408);
+            font-family: 'Courier New', 'Fira Code', 'Segoe UI', monospace;
+            color: #0ff;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        /* КИБЕРПАНК СЕТКА И ЭФФЕКТЫ */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, rgba(0, 255, 255, 0.03) 0px, rgba(0, 255, 255, 0.03) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(90deg, rgba(255, 0, 255, 0.03) 0px, rgba(255, 0, 255, 0.03) 1px, transparent 1px, transparent 12px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: -2px 0 red, 2px 0 cyan; transform: skew(0deg); }
+            20% { text-shadow: -3px 0 cyan, 3px 0 magenta; transform: skew(0.5deg); }
+            40% { text-shadow: 2px 0 lime, -2px 0 purple; transform: skew(-0.3deg); }
+            60% { text-shadow: -4px 0 yellow, 4px 0 blue; transform: skew(0deg); }
+            80% { text-shadow: 1px 0 red, -1px 0 cyan; transform: skew(0.8deg); }
+            100% { text-shadow: -2px 0 red, 2px 0 cyan; transform: skew(0deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(1px);
+        }
+
+        /* Шапка */
+        .neon-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid cyan;
+            box-shadow: 0 10px 25px -12px rgba(0, 255, 255, 0.4);
+            padding-bottom: 1rem;
+        }
+
+        .cab-number {
+            font-size: 1.5rem;
+            letter-spacing: 6px;
+            background: rgba(0, 255, 255, 0.1);
+            display: inline-block;
+            padding: 0.3rem 1.8rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid cyan;
+            color: #8effff;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        /* ОГРОМНЫЙ ЗАГОЛОВОК ИНФОРМАТИКА */
+        h1 {
+            font-size: 5.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+            letter-spacing: 12px;
+            background: linear-gradient(135deg, #0ff, #f0f, #ff66cc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glitch 2.8s infinite ease;
+            text-shadow: 0 0 12px cyan;
+            margin: 0.5rem 0;
+        }
+
+        @media (max-width: 750px) {
+            h1 {
+                font-size: 2.8rem;
+                letter-spacing: 5px;
+            }
+            .cab-number {
+                font-size: 1rem;
+            }
+        }
+
+        /* Фотокарточки */
+        .photo-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0 2.5rem;
+        }
+
+        .photo-card {
+            flex: 1;
+            min-width: 260px;
+            background: rgba(10, 20, 30, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid #0ff;
+            border-radius: 24px;
+            box-shadow: 0 0 18px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.3s;
+            overflow: hidden;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 32px cyan, inset 0 0 12px magenta;
+            border-color: magenta;
+        }
+
+        .photo-placeholder {
+            background: repeating-linear-gradient(45deg, #001a1f, #001a1f 20px, #002b33 20px, #002b33 40px);
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            color: #0ff;
+            font-family: monospace;
+            border-bottom: 1px solid cyan;
+            padding: 1.2rem;
+            text-align: center;
+        }
+
+        .photo-icon {
+            font-size: 3.8rem;
+            filter: drop-shadow(0 0 6px cyan);
+        }
+
+        .photo-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            background: #000000aa;
+            padding: 4px 12px;
+            border-radius: 32px;
+            letter-spacing: 2px;
+        }
+
+        .photo-desc {
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            border-top: 1px dashed cyan;
+            background: #02121860;
+            text-align: center;
+            font-weight: bold;
+            color: #bbffff;
+        }
+
+        /* ТАБЛИЦА - ШРИФТ УВЕЛИЧЕН В 2 РАЗА ОТНОСИТЕЛЬНО ПРЕЖНЕГО БАЗОВОГО */
+        .table-wrapper {
+            background: rgba(2, 15, 22, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 28px;
+            padding: 0.2rem;
+            border: 1px solid #0ff;
+            box-shadow: 0 0 28px rgba(0, 255, 255, 0.2), inset 0 0 6px rgba(0, 255, 255, 0.3);
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .cyber-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            font-weight: bold;
+            /* Размер шрифта увеличен вдвое: было 1rem (примерно 16px) -> стало 2rem (32px) */
+            font-size: 2rem;
+        }
+
+        /* Адаптив для планшетов и телефонов: уменьшаем, чтобы таблица влезала, но сохраняем крупный стиль */
+        @media (max-width: 950px) {
+            .cyber-table {
+                font-size: 1.4rem;
+            }
+        }
+        @media (max-width: 650px) {
+            .cyber-table {
+                font-size: 1rem;
+            }
+        }
+
+        .cyber-table th,
+        .cyber-table td {
+            padding: 20px 18px;
+            text-align: left;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.4);
+        }
+
+        .cyber-table th {
+            background: linear-gradient(90deg, #0a2230, #021018);
+            color: #0ff;
+            font-size: 1.2em;      /* относительно базового 2rem -> 2.4rem */
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-bottom: 3px solid #0ff;
+            text-shadow: 0 0 4px magenta;
+        }
+
+        .cyber-table td {
+            color: #e0ffff;
+            background-color: rgba(0, 20, 30, 0.6);
+            font-size: 1em;         /* 2rem базовый */
+        }
+
+        .cyber-table tr:hover td {
+            background-color: rgba(0, 255, 255, 0.15);
+            text-shadow: 0 0 3px cyan;
+            transition: 0.2s;
+        }
+
+        /* ПОДПИСЬ ДЛЯ АННЫ ОЛЕГОВНЫ - ЧЁТКАЯ, РАЗБОРЧИВАЯ */
+        .dedication {
+            text-align: center;
+            margin: 2rem 0 1rem;
+            font-size: 1.9rem;
+            font-family: 'Courier New', 'Segoe UI', monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+            background: none;
+            color: #ffffff;
+            text-shadow: 0 0 6px #ff44cc, 0 0 12px #ff00aa, 0 0 2px cyan;
+            opacity: 1;
+            filter: blur(0px);
+        }
+
+        .dedication span {
+            background: rgba(0, 0, 0, 0.75);
+            padding: 12px 32px;
+            border-radius: 60px;
+            display: inline-block;
+            backdrop-filter: blur(3px);
+            border: 2px solid #ff66ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
+            color: #fff;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px magenta, 0 0 10px #ff44aa;
+            font-size: 1.2em;
+        }
+
+        /* Футер */
+        .footer-glitch {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 2.5rem;
+            color: #0ff;
+            opacity: 0.8;
+            border-top: 1px dashed rgba(0, 255, 255, 0.4);
+            padding-top: 1rem;
+        }
+
+        /* Сканер */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 70%, rgba(0, 255, 255, 0.03) 80%);
+            pointer-events: none;
+            z-index: 3;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(200%); }
+        }
+
+        .badge-data {
+            display: inline-block;
+            background: black;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            border-left: 3px solid cyan;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="scan-line"></div>
+<div class="container">
+    <div class="neon-header">
+        <div class="cab-number">⚡ СИСТЕМА: КАБИНЕТ 220 ⚡</div>
+        <h1>ИНФОРМАТИКА</h1>
+        <div class="badge-data" style="margin-top: 6px;">[ FUTURISTIC TERMINAL // ВЕРСИЯ 2.4.0 ]</div>
+    </div>
+
+    <!-- ДВА МЕСТА ДЛЯ ФОТОГРАФИЙ (кибер-заглушки) -->
+    <div class="photo-gallery">
+        <!-- ФОТО 1: общий вид класса -->
+        <div class="photo-card">
+            <img src="1.jpeg" alt="Панорама класса" style="width:100%; height:220px; object-fit:cover; display:block;">
+            <div class="photo-desc">
+                ⚡ ОБЩИЙ ВИД КАБИНЕТА 220 ⚡<br>
+                (16 рабочих мест ноутбуков, 6 шкафов, медиазона)
+            </div>
+        </div>
+        <!-- ФОТО 2: рабочая зона учителя и техника - УБРАНО слово FUTURISTIC APPROVED -->
+        <div class="photo-card">
+            <img src="2.jpeg" alt="Панорама класса" style="width:100%; height:220px; object-fit:cover; display:block;">
+            <div class="photo-desc">
+                💾 РАБОЧАЯ СТАНЦИЯ: монитор, системный блок, принтер,<br>
+                доска с тумбой. Класс FUTURISTIC.
+            </div>
+        </div>
+    </div>
+
+    <!-- СВОДНАЯ ВЕДОМОСТЬ: ШРИФТ УВЕЛИЧЕН В 2 РАЗА -->
+    <div class="table-wrapper">
+        <table class="cyber-table">
+            <thead>
+            <tr>
+                <th>№</th>
+                <th>Наименование имущества</th>
+                <th>Количество</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Парты ученические</td><td>16</td></tr>
+                <tr><td>2</td><td>Кресла ученические</td><td>16</td></tr>
+                <tr><td>3</td><td>Ноутбуки ученические</td><td>16</td></tr>
+                <tr><td>4</td><td>Стол учительский</td><td>1</td></tr>
+                <tr><td>5</td><td>Кресло учительское</td><td>1</td></tr>
+                <tr><td>6</td><td>Монитор учительский</td><td>1</td></tr>
+                <tr><td>7</td><td>Системный блок учительский</td><td>1</td></tr>
+                <tr><td>8</td><td>Принтер</td><td>1</td></tr>
+                <tr><td>9</td><td>Шкафы</td><td>6</td></tr>
+                <tr><td>10</td><td>Проектор</td><td>1</td></tr>
+                <tr><td>11</td><td>Экран проекционный</td><td>1</td></tr>
+                <tr><td>12</td><td>Доска магнитно-маркерная</td><td>1</td></tr>
+                <tr><td>13</td><td>Жалюзи</td><td>3</td></tr>
+                <tr><td>14</td><td>Тумба для доски</td><td>1</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- НИЖНИЙ ЦЕНТР: СПЕЦИАЛЬНО ДЛЯ АННЫ ОЛЕГОВНЫ (ЧЁТКАЯ НАДПИСЬ) -->
+    <div class="dedication">
+        <span>✦ СПЕЦИАЛЬНО ДЛЯ АННЫ ОЛЕГОВНЫ ✦</span>
+    </div>
+
+    <div class="footer-glitch">
+        ⚡ СВОДНАЯ ВЕДОМОСТЬ №04/26 | КАБИНЕТ «ИНФОРМАТИКА» (FUTURISTIC) | ДАТА АКТУАЛЬНА ⚡<br>
+        // ВСЕ ДАННЫЕ ВЕРИФИЦИРОВАНЫ ЗАВХОЗОМ // КИБЕРПАНК-ПРОТОКОЛ АКТИВЕН //
+    </div>
+</div>
+
+<script>
+    (function() {
+        console.log("%c[СИСТЕМА КАБИНЕТА 220] %cТаблица: шрифт +100%% (удвоен). Надпись для Анны Олеговны — суперчёткая. Фраза удалена.", "color: #0ff; font-size: 14px; font-family: monospace;", "color: #ff88ff;");
+        const header = document.querySelector('.neon-header');
+        if(header) {
+            setInterval(() => {
+                header.style.boxShadow = "0 0 6px cyan";
+                setTimeout(() => { header.style.boxShadow = "0 10px 25px -12px cyan"; }, 200);
+            }, 2200);
+        }
+    })();
+</script>
+</body>
+</html>
